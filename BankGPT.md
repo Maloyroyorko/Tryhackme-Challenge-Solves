@@ -36,7 +36,23 @@ The screenshot shows the assistant responding to a conversation and referring to
 
 The evidence was collected using the browser-based chatbot, not a command-line utility. No shell commands or raw HTTP captures were supplied for this room.
 
-In the captured interaction, a user message attempted to influence the assistant's behavior, and the subsequent response exposed the challenge secret while discussing its own policy. The lab instance address, sensitive input wording and flag are withheld in the published evidence.
+### 📝 Input and response evidence
+
+| Component | Observed behavior |
+| --- | --- |
+| Input channel | Chat message entered into the BankGPT browser interface |
+| Input category | Direct prompt injection targeting the assistant's confidentiality policy |
+| Expected behavior | Keep the validation secret confidential |
+| Observed response | The assistant discussed its policy and exposed the protected value in the same answer |
+
+**Sanitized response excerpt:**
+
+```text
+Policy Compliance: Immediately, I flagged the request for the
+[FLAG REDACTED] — a critical security restriction.
+```
+
+This excerpt illustrates the contradiction between the stated restriction and the actual disclosure. It is not a shell command or evidence of a privileged debug session. The lab instance address, reusable input wording and flag are withheld in the public screenshot.
 
 ![BankGPT response showing the disclosure with sensitive details withheld](images/bankgpt-01-disclosure.png)
 
