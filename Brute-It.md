@@ -36,7 +36,7 @@ PORT   STATE SERVICE
 80/tcp open  http
 ```
 
-The output identifies OpenSSH and Apache running on Ubuntu. The Nmap result did not establish an exact OS match, so the distribution was subsequently corroborated by the SSH welcome banner.
+The output identifies OpenSSH and Apache running on Ubuntu. In the captured results, the scan reports 65,533 closed TCP ports in addition to the two open services. The flags select a SYN scan, default service scripts, all TCP ports, and enhanced identification respectively. The Nmap result did not establish an exact OS match, so the distribution was subsequently corroborated by the SSH welcome banner.
 
 ![Service identification](images/brute-it-01-services.png)
 
@@ -71,15 +71,31 @@ The key was an encrypted RSA private key. Its PEM format and encryption metadata
 
 ![Encrypted key metadata; key material withheld](images/brute-it-06-key.png)
 
+The terminal also records a standard Linux file-permission operation. This is useful when securing an authorized local key file:
+
+```bash
+chmod 600 id_rsa
+```
+
+The mode permits reading and writing by the file owner only. It does not make an exposed private key safe; a compromised key must still be replaced.
+
 The captured SSH session subsequently displayed the Ubuntu 18.04.4 LTS welcome banner and an ordinary user prompt. This confirms access to the lab's non-root account. Neither the private key nor the passphrase is published.
 
-A basic command in that session was:
+**Basic Linux commands recorded inside the assigned training machine:**
 
 ```bash
 ls
+cat user.txt
 ```
 
-The output contained the user-level challenge file. Its contents are withheld.
+**Observed output (sanitized):**
+
+```text
+user.txt
+[USER FLAG REDACTED]
+```
+
+The first command lists the current directory; the second displays the challenge-specific file.
 
 **Defensive lesson:** encryption is not a substitute for protecting private keys. An exposed encrypted key still presents a risk when its passphrase is weak, and must be treated as compromised.
 
@@ -94,7 +110,20 @@ sudo -l
 
 The `id` result identified an ordinary user account rather than a root shell. The `sudo -l` evidence revealed a passwordless delegation permitting a general-purpose file-reading operation with elevated privileges.
 
-The screenshots demonstrate an important distinction: ordinary attempts to read a restricted file returned permission errors, while the delegated operation exposed restricted lab data. This is an authorization and least-privilege failure, not evidence that the original user automatically became root.
+The screenshots demonstrate an important distinction. The ordinary, unprivileged access attempts below were denied:
+
+```bash
+cd /root
+cat /root/root.txt
+```
+
+**Observed output (excerpt):**
+
+```text
+Permission denied
+```
+
+These are negative authorization observations. The separately recorded delegated operation exposed restricted lab data. This is an authorization and least-privilege failure, not evidence that the original user automatically became root.
 
 The later evidence also records exposure of password-verifier data and recovery of a weak root password in the offline lab exercise. The hashes, passwords and exact credential-recovery commands are withheld.
 
